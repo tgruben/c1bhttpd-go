@@ -1,0 +1,208 @@
+{
+ "dashboard": {
+  "id": null,
+  "uid": "c1bhttpd-billion-net",
+  "title": "c1bhttpd: one billion connections over gigabit",
+  "tags": [
+   "c1bhttpd",
+   "temporary"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "time": {
+   "from": "now-21h",
+   "to": "now"
+  },
+  "panels": [
+   {
+    "id": 1,
+    "type": "timeseries",
+    "title": "Open TCP connections held by the server",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 0,
+     "w": 24,
+     "h": 9
+    },
+    "interval": "30s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0,
+      "custom": {
+       "lineWidth": 2,
+       "fillOpacity": 12,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "max",
+       "lastNotNull"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT max(\"c1b_connections\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "connections"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "type": "timeseries",
+    "title": "Packets per second on the wire",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 9,
+     "w": 24,
+     "h": 7
+    },
+    "interval": "30s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "pps",
+      "min": 0,
+      "custom": {
+       "lineWidth": 2,
+       "fillOpacity": 12,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "max",
+       "lastNotNull"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(max(\"c1b_frames_received_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "received by server"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(max(\"c1b_frames_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "sent by server"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "type": "timeseries",
+    "title": "Keepalives per second",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 16,
+     "w": 24,
+     "h": 7
+    },
+    "interval": "30s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "ops",
+      "min": 0,
+      "custom": {
+       "lineWidth": 2,
+       "fillOpacity": 12,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "max",
+       "lastNotNull"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(max(\"c1b_keepalives_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "sent by server"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(max(\"c1b_client_keepalives_answered_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "answered by clients"
+     }
+    ]
+   }
+  ]
+ },
+ "overwrite": true,
+ "message": "networked billion run"
+}

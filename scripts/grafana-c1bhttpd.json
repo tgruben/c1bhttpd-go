@@ -1,0 +1,885 @@
+{
+ "dashboard": {
+  "id": null,
+  "uid": "c1bhttpd",
+  "title": "c1bhttpd load test",
+  "tags": [
+   "c1bhttpd",
+   "temporary"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "refresh": "5s",
+  "time": {
+   "from": "now-15m",
+   "to": "now"
+  },
+  "panels": [
+   {
+    "id": 1,
+    "type": "stat",
+    "title": "Connections held",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 0,
+     "w": 6,
+     "h": 5
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0
+     },
+     "overrides": []
+    },
+    "options": {
+     "reduceOptions": {
+      "calcs": [
+       "lastNotNull"
+      ]
+     },
+     "colorMode": "none",
+     "graphMode": "area"
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_connections\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "held"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "type": "stat",
+    "title": "Memory per connection",
+    "description": "Table size divided by connections held. Just after a doubling the table is half empty.",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 6,
+     "y": 0,
+     "w": 6,
+     "h": 5
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "decbytes",
+      "min": 0
+     },
+     "overrides": []
+    },
+    "options": {
+     "reduceOptions": {
+      "calcs": [
+       "lastNotNull"
+      ]
+     },
+     "colorMode": "none",
+     "graphMode": "area"
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_table_bytes\") / last(\"c1b_connections\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "bytes"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "type": "stat",
+    "title": "Messages in flight",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 12,
+     "y": 0,
+     "w": 6,
+     "h": 5
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0
+     },
+     "overrides": []
+    },
+    "options": {
+     "reduceOptions": {
+      "calcs": [
+       "lastNotNull"
+      ]
+     },
+     "colorMode": "none",
+     "graphMode": "area"
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_in_flight\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "in flight"
+     }
+    ]
+   },
+   {
+    "id": 4,
+    "type": "stat",
+    "title": "Wrongly lost so far",
+    "description": "Connections the server gave up on: unanswered keepalives, unacknowledged messages, or no room in the table.",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 18,
+     "y": 0,
+     "w": 6,
+     "h": 5
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0
+     },
+     "overrides": []
+    },
+    "options": {
+     "reduceOptions": {
+      "calcs": [
+       "lastNotNull"
+      ]
+     },
+     "colorMode": "none",
+     "graphMode": "area"
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_expired_total\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "expired"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_timed_out_total\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "timed out"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_evicted_total\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "evicted"
+     }
+    ]
+   },
+   {
+    "id": 5,
+    "type": "timeseries",
+    "title": "Connections held",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 5,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_connections\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server holds"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_table_capacity\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "table capacity"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_client_hellos_total\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client believes connected"
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "type": "timeseries",
+    "title": "New connections per second",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 12,
+     "y": 5,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "ops",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_syns_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client SYNs sent"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_syn_acks_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client SYN-ACKs received"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_accepted_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server accepted"
+     }
+    ]
+   },
+   {
+    "id": 7,
+    "type": "timeseries",
+    "title": "Frames per second on the wire",
+    "description": "A 1 GbE link carries at most 1.49 million minimum-size frames per second each way.",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 13,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "pps",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_frames_received_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server received"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_frames_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server sent"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_frames_received_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client received"
+     },
+     {
+      "refId": "D",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_frames_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client sent"
+     }
+    ]
+   },
+   {
+    "id": 8,
+    "type": "timeseries",
+    "title": "Messages per second",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 12,
+     "y": 13,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "ops",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_delivered_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "delivered (acknowledged)"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_retransmits_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "retransmitted"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_alerts_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "alerts seen by client"
+     }
+    ]
+   },
+   {
+    "id": 9,
+    "type": "timeseries",
+    "title": "Keepalives per second",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 21,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "ops",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_keepalives_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server sent"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_keepalives_answered_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client answered"
+     }
+    ]
+   },
+   {
+    "id": 10,
+    "type": "timeseries",
+    "title": "Trouble per second",
+    "description": "All of these should sit at zero in a healthy run.",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 12,
+     "y": 21,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "ops",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_expired_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "expired"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_timed_out_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "timed out"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_corrections_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "corrections sent"
+     },
+     {
+      "refId": "D",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_resets_sent_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "resets sent"
+     },
+     {
+      "refId": "E",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_resets_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client saw resets"
+     },
+     {
+      "refId": "F",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_transmit_queue_full_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server transmit queue full"
+     },
+     {
+      "refId": "G",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT non_negative_derivative(last(\"c1b_client_transmit_queue_full_total\"), 1s) FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client transmit queue full"
+     }
+    ]
+   },
+   {
+    "id": 11,
+    "type": "timeseries",
+    "title": "Table size",
+    "description": "Doubles as the table fills, up to 12.5 GiB.",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 29,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "bytes",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_table_bytes\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "table"
+     }
+    ]
+   },
+   {
+    "id": 12,
+    "type": "timeseries",
+    "title": "Queues",
+    "description": "",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 12,
+     "y": 29,
+     "w": 12,
+     "h": 8
+    },
+    "interval": "2s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0,
+      "custom": {
+       "lineWidth": 1,
+       "fillOpacity": 8,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "lastNotNull",
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_in_flight\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "in flight"
+     },
+     {
+      "refId": "B",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_alerts_pending\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "alerts pending"
+     },
+     {
+      "refId": "C",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_frames_queued\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "server frames queued"
+     },
+     {
+      "refId": "D",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT last(\"c1b_client_frames_queued\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "client frames queued"
+     }
+    ]
+   }
+  ]
+ },
+ "overwrite": true,
+ "message": "c1bhttpd load test dashboard"
+}

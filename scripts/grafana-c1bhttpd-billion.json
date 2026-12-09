@@ -1,0 +1,129 @@
+{
+ "dashboard": {
+  "id": null,
+  "uid": "c1bhttpd-billion",
+  "title": "c1bhttpd: one billion connections",
+  "tags": [
+   "c1bhttpd",
+   "temporary"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "time": {
+   "from": "now-90m",
+   "to": "now"
+  },
+  "panels": [
+   {
+    "id": 1,
+    "type": "timeseries",
+    "title": "Open TCP connections held",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 0,
+     "w": 24,
+     "h": 9
+    },
+    "interval": "5s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "short",
+      "min": 0,
+      "custom": {
+       "lineWidth": 2,
+       "fillOpacity": 12,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT max(\"c1b_connections\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "connections"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "type": "timeseries",
+    "title": "Memory used by the server process",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "bf3ck46t6molcd"
+    },
+    "gridPos": {
+     "x": 0,
+     "y": 9,
+     "w": 24,
+     "h": 8
+    },
+    "interval": "5s",
+    "fieldConfig": {
+     "defaults": {
+      "unit": "bytes",
+      "min": 0,
+      "custom": {
+       "lineWidth": 2,
+       "fillOpacity": 12,
+       "showPoints": "never",
+       "spanNulls": true
+      }
+     },
+     "overrides": []
+    },
+    "options": {
+     "legend": {
+      "displayMode": "table",
+      "placement": "bottom",
+      "calcs": [
+       "max"
+      ]
+     },
+     "tooltip": {
+      "mode": "multi"
+     }
+    },
+    "targets": [
+     {
+      "refId": "A",
+      "datasource": {
+       "type": "influxdb",
+       "uid": "bf3ck46t6molcd"
+      },
+      "rawQuery": true,
+      "resultFormat": "time_series",
+      "query": "SELECT max(\"c1b_resident_bytes\") FROM \"c1b\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+      "alias": "resident memory"
+     }
+    ]
+   }
+  ]
+ },
+ "overwrite": true,
+ "message": "billion run"
+}
